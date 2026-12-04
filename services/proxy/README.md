@@ -157,6 +157,11 @@ attribute of the autoprovisioned user in OpenCloud. Defaults to `name`.
 The name of an OIDC claim whose value should be used to maintain a user's group
 membership. The claim value should contain a list of group names the user should
 be a member of. Defaults to `groups`.
+* `PROXY_AUTOPROVISION_CLAIM_PICTURE`\
+The name of an OIDC claim whose value is the URL of the user's profile picture.
+On every new session the picture is fetched from that URL and stored as the
+user's profile photo, the same one the account page manages. Set it empty to
+leave profile photos alone. Defaults to `picture`.
 * `PROXY_USER_OIDC_CLAIM`\
 When resolving and authenticated OIDC user, the value of this claims is used to
 lookup the user in the users service. For auto provisioning setups this usually is the

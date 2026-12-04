@@ -107,6 +107,7 @@ func DefaultConfig() *config.Config {
 			Email:       "email",
 			DisplayName: "name",
 			Groups:      "groups",
+			Picture:     "picture",
 		},
 		EnableBasicAuth:               false,
 		InsecureBackends:              false,

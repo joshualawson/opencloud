@@ -39,6 +39,7 @@ type Options struct {
 	oidcISS             string
 	serviceAccount      config.ServiceAccount
 	autoProvisionClaims config.AutoProvisionClaims
+	photoHTTPClient     *http.Client
 }
 
 var (
@@ -90,6 +91,13 @@ func WithServiceAccount(c config.ServiceAccount) Option {
 func WithAutoProvisionClaims(claims config.AutoProvisionClaims) Option {
 	return func(o *Options) {
 		o.autoProvisionClaims = claims
+	}
+}
+
+// WithPhotoHTTPClient sets the client that fetches profile pictures from the identity provider.
+func WithPhotoHTTPClient(client *http.Client) Option {
+	return func(o *Options) {
+		o.photoHTTPClient = client
 	}
 }
 

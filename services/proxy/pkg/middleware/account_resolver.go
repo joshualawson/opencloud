@@ -233,13 +233,21 @@ func (m accountResolver) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		}
 
 		// If this is a new session, publish user login event
-		if newSession := oidc.NewSessionFlagFromContext(ctx); newSession && m.eventsPublisher != nil {
-			event := events.UserSignedIn{
-				Executant: user.Id,
-				Timestamp: utils.TimeToTS(time.Now()),
+		if newSession := oidc.NewSessionFlagFromContext(ctx); newSession {
+			if m.eventsPublisher != nil {
+				event := events.UserSignedIn{
+					Executant: user.Id,
+					Timestamp: utils.TimeToTS(time.Now()),
+				}
+				if err := events.Publish(req.Context(), m.eventsPublisher, event); err != nil {
+					m.logger.Error().Err(err).Msg("could not publish user signin event.")
+				}
 			}
-			if err := events.Publish(req.Context(), m.eventsPublisher, event); err != nil {
-				m.logger.Error().Err(err).Msg("could not publish user signin event.")
+			// The picture is a courtesy of the identity provider; a failure must not cost the login.
+			if m.autoProvisionAccounts {
+				if err := m.userProvider.SyncProfilePhoto(req.Context(), token, claims); err != nil {
+					m.logger.Warn().Err(err).Str("userid", user.GetId().GetOpaqueId()).Msg("could not sync the profile photo from the identity provider")
+				}
 			}
 		}
 

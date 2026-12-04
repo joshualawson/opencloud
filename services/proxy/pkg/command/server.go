@@ -174,6 +174,7 @@ func Server(cfg *config.Config) *cobra.Command {
 					backend.WithOIDCissuer(cfg.OIDC.Issuer),
 					backend.WithServiceAccount(cfg.ServiceAccount),
 					backend.WithAutoProvisionClaims(cfg.AutoProvisionClaims),
+					backend.WithPhotoHTTPClient(oidcHTTPClient),
 				)
 			default:
 				logger.Fatal().Msgf("Invalid accounts backend type '%s'", cfg.AccountBackend)

@@ -181,6 +181,7 @@ type AutoProvisionClaims struct {
 	Email       string `yaml:"email" env:"PROXY_AUTOPROVISION_CLAIM_EMAIL" desc:"The name of the OIDC claim that holds the email." introductionVersion:"1.0.0"`
 	DisplayName string `yaml:"display_name" env:"PROXY_AUTOPROVISION_CLAIM_DISPLAYNAME" desc:"The name of the OIDC claim that holds the display name." introductionVersion:"1.0.0"`
 	Groups      string `yaml:"groups" env:"PROXY_AUTOPROVISION_CLAIM_GROUPS" desc:"The name of the OIDC claim that holds the groups." introductionVersion:"1.0.0"`
+	Picture     string `yaml:"picture" env:"PROXY_AUTOPROVISION_CLAIM_PICTURE" desc:"The name of the OIDC claim that holds the URL of the user's profile picture. On every new session the picture is fetched from that URL and stored as the user's profile photo; an empty value disables the sync." introductionVersion:"9.2.0"`
 }
 
 // PolicySelector is the toplevel-configuration for different selectors

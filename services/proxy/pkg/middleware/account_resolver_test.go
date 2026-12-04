@@ -520,3 +520,62 @@ func TestRoleAssignmentErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestProfilePhotoSync(t *testing.T) {
+	tests := []struct {
+		name          string
+		newSession    bool
+		autoprovision bool
+		syncErr       error
+		wantSync      bool
+	}{
+		{name: "a new session syncs the photo", newSession: true, autoprovision: true, wantSync: true},
+		{name: "a sync failure does not fail the login", newSession: true, autoprovision: true, syncErr: errors.New("idp unreachable"), wantSync: true},
+		{name: "an existing session does not sync", newSession: false, autoprovision: true},
+		{name: "no autoprovisioning means no sync", newSession: true, autoprovision: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			user := &userv1beta1.User{Id: &userv1beta1.UserId{OpaqueId: "user-id"}}
+			claims := map[string]any{
+				oidc.Iss:               testIdP,
+				oidc.PreferredUsername: "foo",
+				"picture":              "https://idp.example.com/foo.png",
+			}
+
+			ub := mocks.UserBackend{}
+			ub.On("GetUserByClaims", mock.Anything, mock.Anything, mock.Anything).Return(user, "user-token", nil)
+			if tc.autoprovision {
+				ub.On("UpdateUserIfNeeded", mock.Anything, mock.Anything, mock.Anything).Return(nil)
+				ub.On("SyncGroupMemberships", mock.Anything, mock.Anything, mock.Anything).Return(nil)
+			}
+			if tc.wantSync {
+				ub.On("SyncProfilePhoto", mock.Anything, "user-token", claims).Return(tc.syncErr).Once()
+			}
+
+			ra := userRoleMocks.UserRoleAssigner{}
+			ra.On("UpdateUserRoleAssignment", mock.Anything, mock.Anything, mock.Anything).Return(user, nil)
+
+			called := false
+			next := http.HandlerFunc(func(http.ResponseWriter, *http.Request) { called = true })
+			sut := AccountResolver(
+				Logger(log.NewLogger()),
+				UserProvider(&ub),
+				UserRoleAssigner(&ra),
+				SkipUserInfo(false),
+				UserOIDCClaim(oidc.PreferredUsername),
+				UserCS3Claim("username"),
+				AutoprovisionAccounts(tc.autoprovision),
+			)(next)
+
+			req, rw := mockRequest(claims)
+			req = req.WithContext(oidc.NewContextSessionFlag(req.Context(), tc.newSession))
+			sut.ServeHTTP(rw, req)
+
+			assert.Equal(t, http.StatusOK, rw.Code)
+			assert.True(t, called, "the request must reach the next handler")
+			ub.AssertExpectations(t)
+			ub.AssertNumberOfCalls(t, "SyncProfilePhoto", map[bool]int{true: 1, false: 0}[tc.wantSync])
+		})
+	}
+}

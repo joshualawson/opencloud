@@ -329,6 +329,69 @@ func (_c *UserBackend_SyncGroupMemberships_Call) RunAndReturn(run func(ctx conte
 	return _c
 }
 
+// SyncProfilePhoto provides a mock function for the type UserBackend
+func (_mock *UserBackend) SyncProfilePhoto(ctx context.Context, token string, claims map[string]any) error {
+	ret := _mock.Called(ctx, token, claims)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SyncProfilePhoto")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, map[string]any) error); ok {
+		r0 = returnFunc(ctx, token, claims)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// UserBackend_SyncProfilePhoto_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SyncProfilePhoto'
+type UserBackend_SyncProfilePhoto_Call struct {
+	*mock.Call
+}
+
+// SyncProfilePhoto is a helper method to define mock.On call
+//   - ctx context.Context
+//   - token string
+//   - claims map[string]any
+func (_e *UserBackend_Expecter) SyncProfilePhoto(ctx any, token any, claims any) *UserBackend_SyncProfilePhoto_Call {
+	return &UserBackend_SyncProfilePhoto_Call{Call: _e.mock.On("SyncProfilePhoto", ctx, token, claims)}
+}
+
+func (_c *UserBackend_SyncProfilePhoto_Call) Run(run func(ctx context.Context, token string, claims map[string]any)) *UserBackend_SyncProfilePhoto_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 map[string]any
+		if args[2] != nil {
+			arg2 = args[2].(map[string]any)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *UserBackend_SyncProfilePhoto_Call) Return(err error) *UserBackend_SyncProfilePhoto_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *UserBackend_SyncProfilePhoto_Call) RunAndReturn(run func(ctx context.Context, token string, claims map[string]any) error) *UserBackend_SyncProfilePhoto_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpdateUserIfNeeded provides a mock function for the type UserBackend
 func (_mock *UserBackend) UpdateUserIfNeeded(ctx context.Context, user *userv1beta1.User, claims map[string]any) error {
 	ret := _mock.Called(ctx, user, claims)

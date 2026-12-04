@@ -18,6 +18,8 @@ memory.
 | `STORAGE_USERS_POSIX_LOCK_PRUNE_INTERVAL=24h` | Once per interval (first time one interval after start), every space's `.oc-nodes/locks` directory is swept: lock files older than the interval are removed when they belong to a path's initial assimilation (named after the path) or to a node id that no longer exists. Locks younger than the interval are never touched, which protects locks held right now. `0` disables it. | Nothing; 24h by default. |
 | `STORAGE_USERS_POSIX_WATCH_FS=true` + `STORAGE_USERS_POSIX_WATCH_TYPE=smbnotify` | Live change detection through the SMB server: one session long-polls recursive `SMB2 CHANGE_NOTIFY` on the share directory that corresponds to `STORAGE_USERS_POSIX_WATCH_ROOT`; creates, writes, renames and deletes by any SMB client reach the assimilator within milliseconds. A dropped session or a server overflow triggers a rescan of the watch root. | `STORAGE_USERS_POSIX_SMBNOTIFY_{ADDRESS,SHARE,PATH,USERNAME,PASSWORD,DOMAIN}`; an account with read access to the homes tree (nothing else). |
 
+| `PROXY_AUTOPROVISION_CLAIM_PICTURE=picture` | At every new session the proxy fetches the URL in that claim and stores it as the user's profile photo through the graph API, so the picture people upload in Keycloak's account console shows up in OpenCloud. A failed fetch is logged and the login proceeds. Empty disables it. | `PROXY_AUTOPROVISION_ACCOUNTS=true`; the picture URL reachable from the proxy pod without credentials. |
+
 Everything else is stock OpenCloud: Keycloak with AD federation for login
 (`OC_OIDC_ISSUER`, `PROXY_*`), local Keycloak users for cloud-only people,
 Collabora or ONLYOFFICE through the collaboration service.

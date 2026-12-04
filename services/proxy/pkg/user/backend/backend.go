@@ -23,4 +23,5 @@ type UserBackend interface {
 	CreateUserFromClaims(ctx context.Context, claims map[string]any) (*cs3.User, error)
 	UpdateUserIfNeeded(ctx context.Context, user *cs3.User, claims map[string]any) error
 	SyncGroupMemberships(ctx context.Context, user *cs3.User, claims map[string]any) error
+	SyncProfilePhoto(ctx context.Context, token string, claims map[string]any) error
 }
